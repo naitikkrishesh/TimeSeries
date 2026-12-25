@@ -1,0 +1,1079 @@
+\documentclass[12pt,a4paper]{article}
+
+% -------------------------------------------------
+% Packages
+% -------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{
+    top=1in,
+    bottom=1in,
+    left=1in,
+    right=1in
+}
+
+% Images are expected in an "assets" folder beside this .tex file.
+\graphicspath{{assets/}}
+
+% Add an image using its filename (without extension).
+% Supported extensions are determined by the graphics driver.
+\newcommand{\TimeSeriesFigure}[3]{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=#3\textwidth]{#1}
+        \caption{#2}
+    \end{figure}
+}
+
+\setlist[enumerate]{leftmargin=*,itemsep=0.35em}
+\setlist[itemize]{leftmargin=*,itemsep=0.25em}
+
+\title{\textbf{Time Series Analysis}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Time Series Forecasting: Theoretical Aspects}
+
+\subsection{What Is a Time Series?}
+
+A time series is a sequence of data points that occur in successive order over some period of time.
+
+A time series can be taken on any variable that changes over time. For example, in investing, it is common to use a time series to track the price of a security over time. This can be tracked over the short term, such as the price of a security on the hour over the course of a day, or the long term, such as the price at close on the last day of every month over the course of five years. Time series analysis can be useful for seeing how a given asset, security, or economic variable changes over time.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {assets/img-1.png}
+    \caption{An example of a time series forecast. The blue part represents the forecast made using historical data represented in red.}
+\end{figure}
+
+Forecasting depends upon how well we understand the factors that contribute to it. Often, a key step in forecasting is knowing when something can be forecast accurately and when forecasts will be no better than tossing a coin. Good forecasts capture the genuine patterns and relationships that exist in the historical data, but do not replicate past events that will not occur again. Irregularly spaced time series can also occur, but they are not discussed here.
+
+Time series forecasting uses information regarding historical values and associated patterns to predict future activity. Most often, this relates to trend analysis, cyclical fluctuation analysis, and issues of seasonality. Time series models used for forecasting include decomposition models, exponential smoothing models, and ARIMA models.
+
+In describing time series, terms such as \emph{trend} and \emph{seasonal} are used. These terms are defined in the following sections.
+
+
+
+
+\subsection{Characteristics of Time Series Data}
+
+The important characteristics of time series data are:
+
+\begin{enumerate}
+    \item \textbf{Temporal Ordering:}
+    Data points are arranged chronologically according to the time at which they are observed. The order of observations is important.
+
+    \item \textbf{Time Dependency:}
+    Observations may depend on previous observations. This relationship is known as temporal dependence or autocorrelation.
+
+    \item \textbf{Trend:}
+    A long-term upward or downward movement in the data.
+
+    \item \textbf{Seasonality:}
+    A repeating pattern that occurs at fixed and known time intervals, such as daily, monthly, quarterly, or yearly.
+
+    \item \textbf{Cyclic Variation:}
+    Long-term fluctuations that do not occur at fixed or regular intervals.
+
+    \item \textbf{Irregular or Random Variation:}
+    Unpredictable fluctuations caused by random events, noise, or other unknown factors.
+
+    \item \textbf{Stationarity:}
+    A time series is stationary when its statistical properties, such as mean, variance, and autocovariance, remain constant over time (with autocovariance depending only on the time lag).
+
+    \item \textbf{Sampling Frequency:}
+    Time series observations may be recorded at regular intervals, such as seconds, minutes, hours, days, months, or years.
+\end{enumerate}
+
+\noindent
+\textbf{Note:} Not every time series contains all these characteristics. 
+Some time series may exhibit trends and seasonality, while others may consist mainly of random fluctuations.
+
+\subsection{Trend}
+
+A \textbf{trend} is a pattern in data that shows the movement of a series to relatively higher or lower values over a long period of time. In other words, a trend is observed when there is an increasing or decreasing slope in the time series.
+
+A trend usually happens for some time and then disappears; it does not repeat at a fixed frequency. Sometimes, a trend is described as ``changing direction'' when it moves from an increasing trend to a decreasing trend.
+
+For example, a new song may become popular for a while and then disappear. There is little reason to expect that it will become popular again in exactly the same way.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {assets/img-2.png}
+    \caption{Time series showing an upward trend, indicated by the red line.}
+\end{figure}
+
+A trend could be:
+
+\begin{itemize}
+    \item \textbf{Uptrend:} The time series shows a general upward pattern.
+    \item \textbf{Downtrend:} The time series shows a general downward pattern.
+    \item \textbf{Horizontal or stationary trend:} No clear increasing or decreasing pattern is observed. The concept of stationarity is discussed later.
+\end{itemize}
+
+\subsection{Seasonality}
+
+A \textbf{seasonal pattern} occurs when a time series is affected by seasonal factors, such as the time of the year or the day of the week. Seasonality has a fixed and known frequency. Time series data may contain seasonal variation, making seasonality an important aspect of time series analysis.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {assets/img-3.png}
+    \caption{Monthly sales of anti-diabetic drugs showing seasonality along with an upward trend.}
+\end{figure}
+
+Understanding the seasonal component in a time series can improve the performance of machine learning models.
+
+This can happen in two main ways:
+
+\begin{itemize}
+    \item \textbf{Clearer signal:} Identifying and removing the seasonal component can result in a clearer relationship between input and output variables, because seasonal components can be modelled separately.
+    \item \textbf{More information:} Additional information about the seasonal component can provide useful information to improve model performance.
+\end{itemize}
+
+Once seasonality is identified, it can be modelled. The process of removing the seasonality component is called \textbf{seasonal adjustment} or \textbf{deseasonalizing}.
+
+The seasonal component in a time series can be represented by a sine or cosine wave, or by a combination of periodic functions over a generally fixed period and amplitude. It can often be approximated using a curve-fitting method.
+
+Removing seasonality can help make a time series stationary. This is useful because many forecasting models assume stationarity. Here, consider a time series that has seasonality but no trend. Seasonality can cause the mean of the time series to differ across seasons; therefore, its statistical properties are not constant over time. This issue is discussed further in the section on stationary time series.
+
+\subsection{Cycles}
+
+A \textbf{cycle} occurs when the data exhibit rises and falls that are not of a fixed frequency. It is important to note that cycles do not have a fixed frequency.
+
+Cyclic behaviour is often confused with seasonal behaviour, but the two are different. If fluctuations do not have a fixed frequency, they are cyclic. If the frequency is unchanging and associated with some aspect of the calendar, the pattern is seasonal.
+
+In general, the average length of cycles is longer than the length of a seasonal pattern, and the magnitudes of cycles tend to be more variable than the magnitudes of seasonal patterns.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {assets/img-4.png}
+    \caption{Examples illustrating trend, seasonality, cycles, and irregular fluctuations in time series data.}
+\end{figure}
+
+The four plots in the figure illustrate different combinations of time series components:
+
+\begin{enumerate}
+    \item \textbf{Monthly housing sales (top left):} These show strong seasonality within each year, as well as strong cyclic behaviour with a period of about 6--10 years. There is no apparent trend over this period. Sales peak in a particular season every year and eventually decline.
+    \item \textbf{US Treasury bill contracts (top right):} These show results from the Chicago market for 100 consecutive trading days in 1981. There is no seasonality, but there is an obvious downward trend. There is also no evident cycle, possibly because the data cover a short time span. A longer observation period might reveal cyclic behaviour.
+    \item \textbf{Australian quarterly electricity production (bottom left):} This shows a strong increasing trend with strong seasonality. There is no evidence of cyclic behaviour.
+    \item \textbf{Daily change in Google's closing stock price (bottom right):} This has no clear trend, seasonality, or cyclic behaviour. It shows random fluctuations that do not appear to be very predictable, with no strong patterns that would help in developing a forecasting model.
+\end{enumerate}
+
+\subsection{Stationary Time Series}
+
+A \textbf{stationary time series} is one whose properties do not depend on the time at which the series is observed. Thus, time series with trends or seasonality are not stationary, because the trend and seasonality affect the value of the time series at different times.
+
+On the other hand, a white noise series is stationary: it should look much the same at any point in time.
+
+Conditions commonly associated with a stationary time series include:
+
+\begin{enumerate}
+    \item No trend or seasonality.
+    \item If cycles are present, they must not introduce a fixed, predictable periodic pattern. Otherwise, the level of the series should remain approximately constant over time.
+\end{enumerate}
+
+A time series is \textbf{white noise} if its variables are independent and identically distributed with a mean of zero. This means that all variables have the same variance, denoted by $\sigma^2$, and each value has zero correlation with all other values in the series.
+
+\subsubsection{Why Does White Noise Matter?}
+
+White noise is important for two main reasons:
+
+\begin{enumerate}
+    \item \textbf{Predictability:} If a time series is white noise, it is random. Therefore, it cannot reasonably be modelled to make useful predictions about its future values.
+    \item \textbf{Model error:} The series of errors from a time series forecasting model should ideally be white noise. If forecast errors are white noise, it suggests that the model has captured the predictable information in the time series, leaving only random fluctuations that cannot be modelled.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {assets/img-5.png}
+    \caption{Illustration of white noise and stationary time series.}
+\end{figure}
+
+Some cases can be confusing. A time series with cyclic behaviour but no trend or seasonality can be stationary. This is because the cycles do not have a fixed length. Before observing the series, we cannot be certain when the peaks and troughs of the cycles will occur.
+
+In general, a stationary time series has no predictable patterns in the long term. Its time plot will be roughly horizontal (although some cyclic behaviour is possible) and will have approximately constant variance.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {assets/img-6.png}
+    \caption{Illustration of a stationary time series.}
+\end{figure}
+\subsection{Identifying Components from Time Series Plots}
+
+The plots can be examined to identify the properties discussed above.
+
+\begin{itemize}
+    \item Plots (D) and (I) clearly show seasonality.
+    \item Plot (H) also appears to be seasonal, although this may not be immediately obvious. Beer production seems to increase during the first quarter of each year and then decrease in the next quarter. It increases again to a high value in the following quarter and eventually drops as the year ends. Since the period is constant, this is seasonal behaviour; the plot does not by itself establish a separate cyclic component.
+    \item Plots (A), (E), and (I) show trends, as can be seen from their overall direction.
+    \item Plots (C) and (F) do not show clear seasonality, cycles, or trend. However, they are also not stationary because their levels do not remain approximately the same over time.
+    \item Plots (B) and (G) are stationary because they do not show trends or seasonal patterns. Plot (B) remains at approximately the same level over time. At first glance, the strong cycles in plot (G) might appear to make it non-stationary. However, these cycles are aperiodic: their timing is not predictable in the long term. Hence, the series can be considered stationary.
+\end{itemize}
+
+
+\section{Understanding Autocorrelation and Partial Autocorrelation Functions (ACF and PACF)}
+
+\subsection{The Autocorrelation Function (ACF)}
+
+The \textbf{Autocorrelation Function (ACF)} plots the correlation of a time series with itself at different time lags. It helps identify patterns such as seasonality, trends, and the persistence of values over time.
+
+\begin{itemize}
+    \item \textbf{Lag 1:} Correlation between observations at time $t$ and $t-1$.
+
+    \item \textbf{Lag 2:} Correlation between observations at time $t$ and $t-2$.
+
+    \item \textbf{Lag $k$:} Correlation between observations at time $t$ and $t-k$.
+\end{itemize}
+
+Mathematically, autocorrelation at lag $k$ can be expressed as:
+
+\[
+\rho_k = \frac{\operatorname{Cov}(X_t,X_{t-k})}
+{\sqrt{\operatorname{Var}(X_t)\operatorname{Var}(X_{t-k})}}
+\]
+
+For a stationary time series:
+$$
+\rho_k = \frac{\gamma_k}{\gamma_0}
+$$
+
+\begin{itemize}
+    \item $\rho_k$ = Autocorrelation at lag $k$.
+    \item $\gamma_k$ = Autocovariance at lag $k$.
+    \item $\gamma_0$ = Variance of the time series.
+\end{itemize}
+
+\subsubsection{Interpreting ACF Plots}
+
+When examining an ACF plot, bars appear at different lags. The height of each bar represents the autocorrelation coefficient at that lag.
+
+\begin{itemize}
+    \item \textbf{Significant Lag:} If a bar extends beyond the significance bounds, it indicates significant autocorrelation at that lag.
+
+    \item \textbf{Gradual Decline:} A gradual decline in bar heights suggests long-term dependency in the data.
+
+    \item \textbf{Seasonal Patterns:} Regular spikes at certain lags suggest seasonality in the data.
+\end{itemize}
+
+\subsection{Partial Autocorrelation}
+
+Partial autocorrelation measures the correlation between observations at two time points, accounting for the values of observations at all shorter lags.
+
+It helps isolate the direct relationship between observations at different lags by removing the influence of intermediate observations.
+
+\subsection{The Partial Autocorrelation Function (PACF)}
+
+The \textbf{Partial Autocorrelation Function (PACF)} plot shows the partial correlation of a time series with itself at different lags.
+
+\subsubsection{Interpreting PACF Plots}
+
+The PACF plot helps determine the order of an autoregressive (AR) model.
+
+\begin{itemize}
+    \item \textbf{Significant Lag:} A significant spike at a particular lag suggests the inclusion of that lag in the AR model.
+
+    \item \textbf{Cut-off Point:} The lag at which the PACF plot cuts off helps determine the maximum lag to include in the AR model.
+\end{itemize}
+
+\subsection{Real-Life Example: Stock Prices}
+
+Consider the daily closing prices of a stock.
+
+If today's price is influenced by the previous day's price, and yesterday's price is influenced by the day before, the prices exhibit autocorrelation.
+
+The ACF and PACF plots of stock prices can help identify trends and the influence of past prices on the current price.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{ACFPACF.png}
+    \caption{Comparison of Autocorrelation Function (ACF) and Partial Autocorrelation Function (PACF).}
+    \label{fig:acfpacf}
+\end{figure}
+
+\subsubsection{ACF and PACF Plots}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{ACF.png}
+    \caption{Autocorrelation Function (ACF) plot.}
+    \label{fig:acf}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{PACF.png}
+    \caption{Partial Autocorrelation Function (PACF) plot.}
+    \label{fig:pacf}
+\end{figure}
+
+\subsubsection{Observations from the ACF and PACF Plots}
+
+\begin{itemize}
+    \item \textbf{ACF Plot:} The ACF plot shows a significant sinusoidal pattern with a periodicity, indicating strong seasonal behaviour. The slow decay in autocorrelations suggests a non-stationary series with periodic fluctuations.
+
+    \item \textbf{PACF Plot:} The PACF plot shows significant spikes at lags 1, 2, 3, and 4, indicating that these lags are important in modelling the underlying data.
+\end{itemize}
+
+\subsubsection{Conclusion}
+
+Given these observations, the data should be transformed to achieve stationarity before applying an AR model.
+
+After achieving stationarity, an AR model can be fitted, potentially including terms up to lag 4, as indicated by the PACF plot.
+
+
+
+
+
+
+\section{Why Use the Logarithm of Returns Rather Than Price or Raw Returns?}
+
+In financial data analysis, we often work with stock prices recorded at different times. Instead of directly analysing these prices, we can calculate their \textbf{returns} and then their \textbf{log returns}.
+
+There are several reasons why log returns are useful, depending on the type of analysis we want to perform.
+
+\subsubsection{What Is a Return?}
+
+A return tells us how much the price of an asset has increased or decreased relative to its previous price.
+
+The simple return is defined as
+
+\[
+r_i = \frac{p_i-p_{i-1}}{p_{i-1}}
+\]
+
+
+\begin{itemize}
+    \item $p_i$ = Current price.
+    \item $p_{i-1}$ = Previous price.
+    \item $r_i$ = Return at the current time.
+\end{itemize}
+
+For example, if a stock price increases from 100 to 110,
+
+\[
+r_i = \frac{110-100}{100} = 0.1
+\]
+
+Therefore, the return is \textbf{10\%}.
+
+\subsubsection{What Is a Log Return?}
+
+A log return is obtained by taking the natural logarithm of $1+$ the simple return.
+
+\[
+\boxed{R_i = \ln(1+r_i)}
+\]
+
+Since
+
+\[
+r_i = \frac{p_i-p_{i-1}}{p_{i-1}}
+\]
+
+we can rearrange it as
+
+\[
+1+r_i = \frac{p_i}{p_{i-1}}
+\]
+
+Therefore,
+
+\[
+R_i = \ln\left(\frac{p_i}{p_{i-1}}\right)
+\]
+
+Using the logarithmic property,
+
+\[
+\ln\left(\frac{a}{b}\right) = \ln(a)-\ln(b)
+\]
+
+we obtain
+
+\[
+\boxed{R_i = \ln(p_i)-\ln(p_{i-1})}
+\]
+
+This is the fundamental formula for calculating log returns.
+
+
+
+\subsection{Why Use Returns Instead of Prices? (Normalization)}
+
+Suppose we have two different stocks.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{c|c|c|c}
+        \hline
+        \textbf{Stock} & \textbf{Previous Price} &
+        \textbf{Current Price} & \textbf{Return} \\
+        \hline
+        A & 100 & 110 & 10\% \\
+        B & 1000 & 1100 & 10\% \\
+        \hline
+    \end{tabular}
+    % \caption{Comparison of simple returns for two different stocks.}
+\end{table}
+
+Stock B has increased by 100, whereas Stock A has increased by only 10.
+
+However, both stocks have increased by the same percentage.
+
+If we compare their prices directly, their different price scales can make comparison difficult. By using returns, we can compare their relative changes on a common scale.
+
+This process is called \textbf{normalization} in the context of relative price changes.
+
+It is particularly useful for:
+
+\begin{itemize}
+    \item Comparing different stocks.
+    \item Studying correlations between stocks.
+    \item Calculating covariance matrices.
+    \item Applying statistical analysis and machine learning techniques.
+\end{itemize}
+
+The main idea is that returns remove the dependence on the absolute price level.
+
+
+\subsection{Benefits}
+\subsubsection{Log-normality}
+Suppose we assume that stock prices follow a \textbf{log-normal distribution}. What does this mean?
+
+It means that if we take the logarithm of those prices, the resulting values follow a normal distribution.
+Many classical statistical methods are easier to apply when the data follows a normal distribution.
+
+Under suitable assumptions about the joint distribution of log prices, log returns can also follow a normal distribution.
+However, real stock market data does not always follow a normal distribution. Log transformation does not guarantee normality.
+
+\subsubsection{Simple Returns and Log Returns Are Almost Equal for Small Changes}
+
+From the Taylor series expansion,
+
+\[
+\ln(1+r) = r-\frac{r^2}{2}+\frac{r^3}{3}-\cdots
+\]
+
+When $r$ is very small, the higher-order terms become negligible.
+
+Therefore,
+
+\[
+\boxed{\ln(1+r) \approx r}
+\]
+
+For example, if the simple return is 1\%,
+
+\[
+r = 0.01
+\]
+
+then
+
+\[
+\ln(1.01) \approx 0.00995
+\]
+
+Both values are almost equal.
+
+This is useful because daily or short-term stock returns are often relatively small.
+
+\subsubsection{Log Returns Can Be Added Over Time}
+
+This is one of the most important advantages of log returns.
+
+Suppose a stock price changes over three days. The simple return on each day is 10\% for the two successive periods.
+
+However, the total return is not 20\%.
+
+To calculate the total return, we multiply:
+
+\[
+(1+0.1)(1+0.1) = 1.21
+\]
+
+Hence, the total simple return is 21\%.
+
+This is called \textbf{compounding}.
+
+Now, using log returns,
+
+\[
+R_1 = \ln(1.1)
+\]
+
+\[
+R_2 = \ln(1.1)
+\]
+
+We can simply add them:
+
+\[
+\begin{aligned}
+R_{\text{total}} &= R_1+R_2 \\
+&= \ln(1.1)+\ln(1.1) \\
+&= \ln(1.21)
+\end{aligned}
+\]
+
+In general,
+
+\[
+\boxed{R_{\text{total}} =
+\sum_{i=1}^{n}\ln(1+r_i)}
+\]
+
+We can also calculate it directly using the initial and final prices:
+
+\[
+\boxed{R_{\text{total}} = \ln(p_n)-\ln(p_0)}
+\]
+
+Therefore, simple returns compound through multiplication, whereas log returns accumulate through addition.
+
+
+\textbf{Why Is This Useful for Statistics?}
+
+Adding random variables is generally easier to analyse than multiplying them.
+Under appropriate conditions, such as independent and identically distributed log returns with finite variance, the central limit theorem tells us that the distribution of their standardized sum approaches a normal distribution as the number of observations increases.
+
+This makes statistical analysis more convenient.
+
+\subsubsection{Easier Mathematical Calculations}
+
+Logarithms and exponential functions have useful mathematical properties.
+
+For example,
+
+\[
+\frac{d}{dx}e^x = e^x
+\]
+
+and
+
+\[
+\int e^x\,dx = e^x+C
+\]
+
+Also,
+
+\[
+\frac{d}{dx}\ln(x) = \frac{1}{x}
+\]
+
+The exponential and logarithmic functions are inverse functions:
+
+\[
+\boxed{b^x = y \iff \log_b(y) = x}
+\]
+
+Their graphs are reflections of each other about the line $y=x$.
+
+% Rename the uploaded image to exponential_logarithm.png
+% and place it inside the assets folder.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{exponential_logarithm.png}
+    \caption{Relationship between exponential and logarithmic
+    functions. The two functions are reflections of each other
+    about the line $y=x$.}
+    \label{fig:exponential_logarithm}
+\end{figure}
+
+These properties are useful in financial mathematics, particularly when studying:
+
+\begin{itemize}
+    \item Continuous-time stock price models.
+    \item Stochastic processes.
+    \item Volatility.
+    \item Geometric Brownian motion.
+    \item Mathematical models of asset prices.
+\end{itemize}
+
+Instead of dealing directly with complicated multiplicative price changes, we can often work with simpler additive log-price changes.
+
+\subsubsection{Numerical Stability in Computers}
+
+Computers have a limited ability to represent extremely small numbers.
+Suppose we multiply many small numbers:
+
+\[
+0.01 \times 0.01 \times 0.01 \times \cdots
+\]
+
+The result becomes extremely small.
+After enough multiplications, the computer may represent the result as zero because it is too small to represent accurately.
+This is called \textbf{numerical underflow}.
+
+Instead of directly multiplying the numbers, we can use logarithms:
+
+\[
+\ln(ab) = \ln(a)+\ln(b)
+\]
+
+Therefore,
+
+\[
+\boxed{
+\ln\left(\prod_{i=1}^{n}a_i\right)
+= \sum_{i=1}^{n}\ln(a_i)
+}
+\]
+
+This allows us to work in logarithmic space and avoid underflow from directly multiplying many small positive numbers.
+
+\subsection{Summary}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.4}
+    \small
+    \begin{tabular}{|p{0.34\textwidth}|p{0.15\textwidth}|
+                    p{0.20\textwidth}|p{0.18\textwidth}|}
+        \hline
+        \textbf{Property} & \textbf{Price} &
+        \textbf{Simple Return} & \textbf{Log Return} \\
+        \hline
+        Depends on absolute price scale & Yes & No & No \\
+        \hline
+        Easy to compare different stocks & Limited & Yes & Yes \\
+        \hline
+        Represents relative changes & No & Yes & Yes \\
+        \hline
+        Additive over time & No & No & Yes \\
+        \hline
+        Convenient for continuous-time mathematics &
+        Less convenient & Less convenient & Yes \\
+        \hline
+    \end{tabular}
+    \caption{Comparison of prices, simple returns, and log returns.}
+\end{table}
+
+\textbf{In Simple Language}
+
+\begin{itemize}
+    \item \textbf{Price:} How much does the stock cost?
+
+    \item \textbf{Simple return:} By what percentage has the stock price changed?
+
+    \item \textbf{Log return:} A mathematically convenient way of representing relative price changes, especially across multiple time periods.
+\end{itemize}
+
+\noindent
+The main reason for using returns is \textbf{normalization}, whereas the main reason for using log returns is \textbf{time-additivity and mathematical convenience}.
+
+
+
+\section{What Are Residuals in Statistics?}
+
+A \textbf{residual} is the difference between an observed
+value and a predicted value in regression analysis.
+It is calculated as:
+
+\[
+\boxed{
+\text{Residual} = \text{Observed value} - \text{Predicted value}
+}
+\]
+
+Mathematically,
+
+\[
+\boxed{e_i = y_i - \hat{y}_i}
+\]
+
+\begin{itemize}
+    \item $e_i$ = Residual of the $i^{\text{th}}$ observation.
+    \item $y_i$ = Actual observed value.
+    \item $\hat{y}_i$ = Predicted value.
+\end{itemize}
+
+\subsection{Residuals in Linear Regression}
+
+The goal of linear regression is to quantify the relationship
+between one or more predictor variables and a response variable.
+To do this, linear regression finds the line that best fits
+the data, known as the \textbf{\textit{least squares regression line}.}
+
+This line produces a prediction for each observation in the
+dataset, but the predicted value may not exactly match the
+observed value.
+
+If we plot the observed values and overlay the fitted
+regression line, the residuals are represented by the
+vertical distances between the observations and the regression
+line.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{residuals1.png}
+    \caption{Positive and negative residuals in linear
+    regression.}
+    \label{fig:positive_negative_residuals}
+\end{figure}
+
+\subsubsection{Positive and Negative Residuals}
+
+\begin{itemize}
+    \item \textbf{Positive residual:} An observation has a
+    positive residual if its actual value is greater than
+    the predicted value. The observation lies above the regression line.
+
+    \[
+    y_i > \hat{y}_i \quad \Rightarrow \quad e_i > 0
+    \]
+
+
+    \item \textbf{Negative residual:} An observation has a
+    negative residual if its actual value is less than
+    the predicted value. The observation lies below the regression line.
+
+    \[
+    y_i < \hat{y}_i \quad \Rightarrow \quad e_i < 0
+    \]
+
+    
+
+    \item \textbf{Zero residual:} If the actual value is
+    exactly equal to the predicted value, the residual
+    is zero.
+
+    \[
+    y_i = \hat{y}_i \quad \Rightarrow \quad e_i = 0
+    \]
+\end{itemize}
+
+Some observations will have positive residuals, while
+others will have negative residuals.
+
+For an ordinary least squares regression model that includes
+an intercept, the sum of all residuals is zero (apart from
+numerical rounding errors).
+
+\[
+\boxed{\sum_{i=1}^{n} e_i = 0}
+\]
+
+\subsubsection{Example of Calculating Residuals}
+
+Suppose we have a best fit:
+
+\[
+\boxed{\hat{y} = 29.63 + 0.7553x}
+\]
+
+Using this equation, we can calculate the predicted value
+for each observation based on its corresponding value of $x$.
+
+For example, consider the first observation:
+
+\[
+x = 8, \qquad y = 41
+\]
+
+The predicted value is:
+
+\[
+\hat{y} = 29.63 + 0.7553(8)
+\]
+
+\[
+\hat{y} = 35.67
+\]
+
+We can now calculate the residual:
+
+\[
+e = y - \hat{y}
+\]
+
+\[
+e = 41 - 35.67
+\]
+
+\[
+\boxed{e = 5.33}
+\]
+
+Since the residual is positive, the actual observation
+lies above the regression line.
+
+We can repeat this process to find the residual for
+every observation in the dataset.
+
+
+
+\subsubsection{Properties of Residuals}
+
+For an ordinary least squares regression model with an
+intercept, residuals have the following properties:
+
+\begin{itemize}
+    \item Each observation has a corresponding residual.
+    For example, if a dataset contains 100 observations,
+    the model produces 100 predicted values and hence
+    100 residuals.
+
+    \item The sum of all residuals is zero.
+
+    \[
+    \boxed{\sum_{i=1}^{n} e_i = 0}
+    \]
+
+    \item The mean of the residuals is zero.
+
+    \[
+    \boxed{\bar{e} = \frac{1}{n}\sum_{i=1}^{n}e_i = 0}
+    \]
+\end{itemize}
+
+\subsection{How Are Residuals Used in Practice?}
+\subsubsection{Assessing Model Fit}
+
+Once we have fitted a regression line, we can calculate
+the \textbf{Residual Sum of Squares (RSS)}.
+RSS is the sum of the squares of all residuals.
+
+\[
+\boxed{
+\text{RSS} = \sum_{i=1}^{n}(y_i-\hat{y}_i)^2
+}
+\]
+
+A lower RSS indicates a better fit to the observed data
+when comparing models on the same dataset.
+
+\subsubsection{Checking the Assumption of Normality}
+
+One of the assumptions used in classical linear regression
+inference is that the errors are normally distributed.
+To assess this assumption, we can create a
+\textbf{Q-Q plot} (Quantile-Quantile plot).
+
+A Q-Q plot helps us determine whether the residuals
+approximately follow a normal distribution.
+If the points roughly form a straight diagonal line,
+the normality assumption appears reasonable.
+
+
+
+\subsubsection{Checking the Assumption of Homoscedasticity}
+
+Another important assumption of linear regression is
+that the errors have constant variance at every level
+of the predictor variable.
+This is known as \textbf{homoscedasticity}.
+When the variance is not constant, it is known as
+\textbf{heteroscedasticity}.
+
+To check this assumption, we can create a
+\textbf{residual plot}, which is a scatter plot of
+residuals against the predicted values of the model.
+
+
+
+If the residuals are roughly evenly scattered around
+zero, with no clear pattern and approximately constant
+spread, the assumption of homoscedasticity appears
+reasonable.
+
+
+% ============================================================
+\subsection{White Noise}
+% ============================================================
+White noise is a time series that fluctuates randomly around
+a constant mean, usually zero, with constant variance and
+no autocorrelation at non-zero lags.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{assets/white-noise.png}
+    \caption{An example of a white noise time series.}
+    \label{fig:white_noise}
+\end{figure}
+
+% ------------------------------------------------------------
+\subsubsection{White Noise and the Autocorrelation Function}
+% ------------------------------------------------------------
+For example, consider the following observations:
+\vspace{-3mm}
+
+\[
+X_t = [0.4, -0.8, 0.2, 1.1, -0.5, 0.3, \ldots]
+\]
+There is no systematic linear relationship between one
+observation and the next.
+The ACF measures the correlation between a time series
+and its previous values.
+
+\begin{itemize}
+    \item \textbf{Lag 1:} Correlation between $X_t$ and
+    $X_{t-1}$.
+    \item \textbf{Lag 2:} Correlation between $X_t$ and
+    $X_{t-2}$.
+    \item \textbf{Lag 3:} Correlation between $X_t$ and
+    $X_{t-3}$.
+\end{itemize}
+\vspace{-1mm}
+
+For theoretical white noise, the autocorrelation is zero
+at every non-zero lag.
+\vspace{-1mm}
+
+$$
+\boxed{\rho_k = 0, \qquad k > 0}
+$$
+
+However, when we calculate the ACF using a finite number
+of observations, the calculated values will not be
+exactly zero because of random variation.
+For example:
+
+These small correlations can occur simply due to random
+variation.
+
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Lag} & \textbf{Sample ACF} \\
+        \hline
+        1 & 0.12 \\
+        2 & -0.08 \\
+        3 & 0.05 \\
+        4 & -0.15 \\
+        5 & 0.09 \\
+        \hline
+    \end{tabular}
+    % \caption{Example of sample autocorrelations for white noise.}
+\end{table}
+
+
+% ------------------------------------------------------------
+\subsubsection{Confidence Bounds in the ACF Plot}
+% ------------------------------------------------------------
+
+For a white noise series, we expect the sample
+autocorrelations to be close to zero.
+
+The blue dashed lines in the ACF plot represent approximate
+95\% confidence bounds under the white noise assumption.
+The commonly used formula is
+
+\[
+\boxed{
+    \text{Bounds} = \pm \frac{1.96}{\sqrt{T}}
+}
+\]
+
+where $T$ is the total number of observations.
+
+Since $1.96 \approx 2$, we can also write
+
+\[
+\boxed{
+    \text{Bounds} \approx \pm \frac{2}{\sqrt{T}}
+}
+\]
+
+\textbf{Example:}
+
+Suppose the length of the time series is $T=50$.
+Then,
+
+\[
+\text{Bounds} = \pm \frac{2}{\sqrt{50}} = \pm \frac{2}{7.071}
+\]
+
+
+\[
+\boxed{\text{Bounds} \approx \pm 0.28}
+\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{assets/white-noise-acf.png}
+    \caption{Illustrative ACF plot of white noise with
+    approximate 95\% confidence bounds.}
+    \label{fig:white_noise_acf}
+\end{figure}
+
+In this example, all the sample autocorrelation coefficients
+lie within the confidence bounds, which is consistent
+with white noise behaviour.
+
+% ------------------------------------------------------------
+\subsubsection{What Does 95\% of Spikes Mean?}
+% ------------------------------------------------------------
+
+Suppose we calculate the ACF for 20 non-zero lags.
+Even if the data are genuine white noise, approximately
+5\% of the sample autocorrelations may fall outside the
+confidence bounds by chance.
+
+\[
+\frac{5}{100} \times 20 = 1
+\]
+
+Therefore, on average, we might expect around one spike
+outside the confidence bounds.
+
+\textbf{A single spike outside the confidence bounds does
+not necessarily mean that the series is not white noise.}
+
+% ------------------------------------------------------------
+\subsubsection{What Happens if Many Spikes Cross the Bounds?}
+% ------------------------------------------------------------
+
+If several spikes cross the confidence bounds, or if a
+particularly large spike appears, it suggests that the
+time series may contain a systematic relationship between
+observations.
+
+For example, a slowly decreasing ACF may indicate that
+observations remain correlated across multiple lags.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{assets/acf-comparison.png}
+    \caption{Comparison between a white-noise-like ACF
+    and an autocorrelated time series.}
+    \label{fig:acf_comparison}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{White-noise-like series:}
+    Small, random spikes that mostly lie within the
+    confidence bounds.
+
+    \item \textbf{Autocorrelated series:}
+    Several spikes cross the confidence bounds and
+    exhibit a systematic pattern.
+\end{itemize}
+
+
+
+\end{document}
